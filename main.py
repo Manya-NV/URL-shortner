@@ -13,13 +13,25 @@ from database import SessionLocal, engine
 from models import Base, URL
 
 
+# --------------------------------
+# FastAPI application
+# --------------------------------
+
 app = FastAPI()
 
+
+# --------------------------------
+# Templates
+# --------------------------------
 
 templates = Jinja2Templates(
     directory="templates"
 )
 
+
+# --------------------------------
+# Create database tables
+# --------------------------------
 
 Base.metadata.create_all(bind=engine)
 
@@ -76,15 +88,16 @@ def shorten_url(
     db: Session = Depends(get_db)
 ):
 
-    # -----------------------------
-    # Handle custom short code
-    # -----------------------------
+    # --------------------------------
+    # Custom short code
+    # --------------------------------
 
     if data.custom_code:
 
         custom_code = data.custom_code.strip()
 
         # Check length
+
         if len(custom_code) < 3 or len(custom_code) > 20:
 
             raise HTTPException(
@@ -92,8 +105,13 @@ def shorten_url(
                 detail="Custom code must be between 3 and 20 characters."
             )
 
-        # Check allowed characters
-        allowed = string.ascii_letters + string.digits + "-_"
+        # Allowed characters
+
+        allowed = (
+            string.ascii_letters
+            + string.digits
+            + "-_"
+        )
 
         if not all(
             character in allowed
@@ -105,7 +123,8 @@ def shorten_url(
                 detail="Custom code can contain only letters, numbers, - and _."
             )
 
-        # Check if already exists
+        # Check duplicate custom code
+
         existing_url = db.query(URL).filter(
             URL.short_code == custom_code
         ).first()
@@ -121,13 +140,13 @@ def shorten_url(
 
     else:
 
-        # -----------------------------
+        # --------------------------------
         # Generate random short code
-        # -----------------------------
+        # --------------------------------
 
         characters = (
-            string.ascii_letters +
-            string.digits
+            string.ascii_letters
+            + string.digits
         )
 
         while True:
@@ -175,18 +194,11 @@ def shorten_url(
     # --------------------------------
 
     new_url = URL(
-
-        original_url=str(
-            data.url
-        ),
-
+        original_url=str(data.url),
         short_code=short_code,
-
         clicks=0,
-
         expires_at=expires_at
     )
-
 
     db.add(new_url)
 
@@ -196,26 +208,75 @@ def shorten_url(
 
 
     # --------------------------------
+    # Create correct URL
+    # --------------------------------
+
+    short_url = (
+        str(request.base_url)
+        + short_code
+    )
+
+
+    # --------------------------------
     # Return result
     # --------------------------------
 
     return {
-
-        "short_url":
-            f"{request.base_url}{short_code}",
-
-        "original_url":
-            str(data.url),
-
-        "short_code":
-            short_code,
-
-        "clicks":
-            0,
-
-        "expires_at":
-            expires_at
+        "short_url": short_url,
+        "original_url": str(data.url),
+        "short_code": short_code,
+        "clicks": 0,
+        "expires_at": expires_at
     }
+
+
+# --------------------------------
+# URL history
+# --------------------------------
+
+# IMPORTANT:
+# This route must come BEFORE
+# /{short_code}
+
+@app.get("/api/history")
+def get_history(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+
+    urls = (
+        db.query(URL)
+        .order_by(URL.created_at.desc())
+        .all()
+    )
+
+    return [
+
+        {
+            "id": url.id,
+
+            "original_url":
+                url.original_url,
+
+            "short_url":
+                str(request.base_url)
+                + url.short_code,
+
+            "short_code":
+                url.short_code,
+
+            "clicks":
+                url.clicks,
+
+            "created_at":
+                url.created_at,
+
+            "expires_at":
+                url.expires_at
+        }
+
+        for url in urls
+    ]
 
 
 # --------------------------------
@@ -228,12 +289,20 @@ def redirect_url(
     db: Session = Depends(get_db)
 ):
 
-    url = db.query(URL).filter(
-        URL.short_code == short_code
-    ).first()
+    # Find URL in database
+
+    url = (
+        db.query(URL)
+        .filter(
+            URL.short_code == short_code
+        )
+        .first()
+    )
 
 
+    # --------------------------------
     # URL doesn't exist
+    # --------------------------------
 
     if not url:
 
@@ -275,48 +344,3 @@ def redirect_url(
         url=url.original_url,
         status_code=307
     )
-
-
-# --------------------------------
-# URL history
-# --------------------------------
-
-@app.get("/api/history")
-def get_history(
-    request: Request,
-    db: Session = Depends(get_db)
-):
-
-    urls = (
-        db.query(URL)
-        .order_by(URL.created_at.desc())
-        .all()
-    )
-
-
-    return [
-
-        {
-            "id": url.id,
-
-            "original_url":
-                url.original_url,
-
-            "short_url":
-                f"{request.base_url}{url.short_code}",
-
-            "short_code":
-                url.short_code,
-
-            "clicks":
-                url.clicks,
-
-            "created_at":
-                url.created_at,
-
-            "expires_at":
-                url.expires_at
-        }
-
-        for url in urls
-    ]
