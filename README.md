@@ -62,3 +62,19 @@ URL-shortner/
 │
 └── templates/
     └── index.html
+
+    ## 🌐 Live Demo
+
+The project is deployed and available online:
+
+https://url-shortner-cnak.onrender.com
+
+## 📚 What I Learned
+
+This project helped me understand how different parts of a web application work together.
+
+I learned how to build APIs using FastAPI, work with SQLite and SQLAlchemy, connect JavaScript with a backend API, validate user input, handle errors, and debug issues during development.
+
+I also learned how to deploy a Python web application and understand the difference between running an application locally and running it on a public server.
+
+Most importantly, I got a better understanding of how the frontend, backend, API, and database communicate with each other.
