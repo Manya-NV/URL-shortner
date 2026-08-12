@@ -15,9 +15,11 @@ from models import Base, URL
 
 app = FastAPI()
 
+
 templates = Jinja2Templates(
     directory="templates"
 )
+
 
 Base.metadata.create_all(bind=engine)
 
@@ -69,7 +71,8 @@ def home(request: Request):
 
 @app.post("/shorten")
 def shorten_url(
-    request: URLRequest,
+    data: URLRequest,
+    request: Request,
     db: Session = Depends(get_db)
 ):
 
@@ -77,9 +80,9 @@ def shorten_url(
     # Handle custom short code
     # -----------------------------
 
-    if request.custom_code:
+    if data.custom_code:
 
-        custom_code = request.custom_code.strip()
+        custom_code = data.custom_code.strip()
 
         # Check length
         if len(custom_code) < 3 or len(custom_code) > 20:
@@ -150,9 +153,9 @@ def shorten_url(
 
     expires_at = None
 
-    if request.expires_in_days is not None:
+    if data.expires_in_days is not None:
 
-        if request.expires_in_days < 1:
+        if data.expires_in_days < 1:
 
             raise HTTPException(
                 status_code=400,
@@ -162,7 +165,7 @@ def shorten_url(
         expires_at = (
             datetime.utcnow()
             + timedelta(
-                days=request.expires_in_days
+                days=data.expires_in_days
             )
         )
 
@@ -174,7 +177,7 @@ def shorten_url(
     new_url = URL(
 
         original_url=str(
-            request.url
+            data.url
         ),
 
         short_code=short_code,
@@ -199,10 +202,10 @@ def shorten_url(
     return {
 
         "short_url":
-            f"http://127.0.0.1:8000/{short_code}",
+            f"{request.base_url}{short_code}",
 
         "original_url":
-            str(request.url),
+            str(data.url),
 
         "short_code":
             short_code,
@@ -280,6 +283,7 @@ def redirect_url(
 
 @app.get("/api/history")
 def get_history(
+    request: Request,
     db: Session = Depends(get_db)
 ):
 
@@ -299,7 +303,7 @@ def get_history(
                 url.original_url,
 
             "short_url":
-                f"http://127.0.0.1:8000/{url.short_code}",
+                f"{request.base_url}{url.short_code}",
 
             "short_code":
                 url.short_code,
