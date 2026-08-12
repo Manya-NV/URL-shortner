@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>URL Shortener</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            padding: 30px 20px;
+
+            font-family: Arial, sans-serif;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2
+            );
+        }
+
+
+        .container {
+
+            width: 100%;
+
+            max-width: 650px;
+
+            margin: auto;
+
+            padding: 40px;
+
+            background: white;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 15px 40px rgba(0,0,0,0.2);
+        }
+
+
+        h1 {
+
+            text-align: center;
+
+            font-size: 32px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .description {
+
+            text-align: center;
+
+            color: #666;
+
+            margin-bottom: 30px;
+        }
+
+
+        /* Input */
+
+        .url-input {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border: 2px solid #ddd;
+
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            outline: none;
+
+            margin-bottom: 15px;
+        }
+
+
+        .url-input:focus {
+
+            border-color: #667eea;
+        }
+
+
+        /* Options */
+
+        .options {
+
+            display: flex;
+
+            gap: 10px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .options input {
+
+            width: 50%;
+
+            padding: 12px;
+
+            border: 2px solid #ddd;
+
+            border-radius: 8px;
+
+            outline: none;
+        }
+
+
+        .options select {
+
+            width: 50%;
+
+            padding: 12px;
+
+            border: 2px solid #ddd;
+
+            border-radius: 8px;
+
+            background: white;
+        }
+
+
+        /* Button */
+
+        .shorten-btn {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #667eea;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+
+        .shorten-btn:hover {
+
+            background: #5568d9;
+        }
+
+
+        /* Error */
+
+        .error {
+
+            display: none;
+
+            color: #e74c3c;
+
+            margin-top: 12px;
+
+            text-align: center;
+        }
+
+
+        /* Result */
+
+        .result-box {
+
+            display: none;
+
+            margin-top: 25px;
+
+            padding: 20px;
+
+            background: #f4f6ff;
+
+            border-radius: 10px;
+
+            text-align: center;
+        }
+
+
+        .result-title {
+
+            font-weight: bold;
+
+            margin-bottom: 10px;
+        }
+
+
+        #shortUrl {
+
+            word-break: break-all;
+
+            margin-bottom: 15px;
+        }
+
+
+        #shortUrl a {
+
+            color: #667eea;
+
+            font-weight: bold;
+
+            text-decoration: none;
+        }
+
+
+        .copy-btn {
+
+            padding: 10px 20px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #333;
+
+            color: white;
+
+            cursor: pointer;
+        }
+
+
+        .success {
+
+            margin-top: 10px;
+
+            color: #27ae60;
+        }
+
+
+        /* History */
+
+        .history {
+
+            margin-top: 35px;
+        }
+
+
+        .history h2 {
+
+            margin-bottom: 15px;
+        }
+
+
+        .history-item {
+
+            padding: 15px;
+
+            margin-bottom: 10px;
+
+            background: #f7f7f7;
+
+            border-radius: 8px;
+
+            word-break: break-all;
+        }
+
+
+        .history-item p {
+
+            margin-bottom: 7px;
+
+            font-size: 14px;
+        }
+
+
+        .click-count {
+
+            font-weight: bold;
+
+            color: #667eea;
+        }
+
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+
+            .container {
+
+                padding: 25px 20px;
+            }
+
+
+            h1 {
+
+                font-size: 26px;
+            }
+
+
+            .options {
+
+                flex-direction: column;
+            }
+
+
+            .options input,
+            .options select {
+
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>URL Shortener</h1>
+
+
+    <p class="description">
+        Convert long URLs into short and shareable links
+    </p>
+
+
+    <!-- Long URL -->
+
+    <input
+        type="text"
+        id="url"
+        class="url-input"
+        placeholder="Enter your long URL"
+    >
+
+
+    <!-- Custom code + expiration -->
+
+    <div class="options">
+
+        <input
+            type="text"
+            id="customCode"
+            placeholder="Custom code (optional)"
+        >
+
+
+        <select id="expiration">
+
+            <option value="">
+                No expiration
+            </option>
+
+            <option value="1">
+                Expires in 1 day
+            </option>
+
+            <option value="7">
+                Expires in 7 days
+            </option>
+
+            <option value="30">
+                Expires in 30 days
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- Shorten -->
+
+    <button
+        class="shorten-btn"
+        onclick="shortenURL()"
+    >
+        Shorten URL
+    </button>
+
+
+    <!-- Error -->
+
+    <p
+        id="error"
+        class="error"
+    ></p>
+
+
+    <!-- Result -->
+
+    <div
+        id="resultBox"
+        class="result-box"
+    >
+
+        <p class="result-title">
+            Your shortened URL
+        </p>
+
+
+        <p id="shortUrl"></p>
+
+
+        <button
+            class="copy-btn"
+            onclick="copyURL()"
+        >
+            Copy URL
+        </button>
+
+
+        <p
+            id="success"
+            class="success"
+        ></p>
+
+    </div>
+
+
+    <!-- History -->
+
+    <div class="history">
+
+        <h2>URL History</h2>
+
+        <div id="historyList">
+
+            Loading history...
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+// --------------------------------
+// Shorten URL
+// --------------------------------
+
+async function shortenURL() {
+
+
+    const url =
+        document.getElementById("url")
+        .value
+        .trim();
+
+
+    const customCode =
+        document.getElementById("customCode")
+        .value
+        .trim();
+
+
+    const expiration =
+        document.getElementById("expiration")
+        .value;
+
+
+    const error =
+        document.getElementById("error");
+
+
+    const resultBox =
+        document.getElementById("resultBox");
+
+
+    error.style.display = "none";
+
+    resultBox.style.display = "none";
+
+
+    // Empty URL
+
+    if (url === "") {
+
+        error.innerText =
+            "Please enter a URL.";
+
+        error.style.display = "block";
+
+        return;
+    }
+
+
+    // Create request
+
+    const requestData = {
+
+        url: url,
+
+        custom_code:
+            customCode || null,
+
+        expires_in_days:
+            expiration
+            ? Number(expiration)
+            : null
+    };
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/shorten",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            requestData
+                        )
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            error.innerText =
+                data.detail ||
+                "Something went wrong.";
+
+            error.style.display =
+                "block";
+
+            return;
+        }
+
+
+        // Show short URL
+
+        document.getElementById(
+            "shortUrl"
+        ).innerHTML =
+
+            `<a href="${data.short_url}"
+                target="_blank">
+                ${data.short_url}
+            </a>`;
+
+
+        resultBox.style.display =
+            "block";
+
+
+        // Refresh history
+
+        loadHistory();
+
+    }
+
+
+    catch (err) {
+
+        error.innerText =
+            "Unable to connect to server.";
+
+        error.style.display =
+            "block";
+    }
+}
+
+
+// --------------------------------
+// Copy URL
+// --------------------------------
+
+async function copyURL() {
+
+
+    const shortUrl =
+        document.getElementById(
+            "shortUrl"
+        ).innerText;
+
+
+    await navigator.clipboard
+        .writeText(shortUrl);
+
+
+    document.getElementById(
+        "success"
+    ).innerText =
+        "URL copied successfully!";
+
+
+    setTimeout(() => {
+
+        document.getElementById(
+            "success"
+        ).innerText = "";
+
+    }, 2000);
+}
+
+
+// --------------------------------
+// Load history
+// --------------------------------
+
+async function loadHistory() {
+
+
+    const historyList =
+        document.getElementById(
+            "historyList"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/history"
+            );
+
+
+        const history =
+            await response.json();
+
+
+        if (history.length === 0) {
+
+            historyList.innerHTML =
+                "<p>No URLs created yet.</p>";
+
+            return;
+        }
+
+
+        historyList.innerHTML = "";
+
+
+        history.forEach(item => {
+
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.className =
+                "history-item";
+
+
+            div.innerHTML = `
+
+                <p>
+                    <strong>Original:</strong>
+                    ${item.original_url}
+                </p>
+
+                <p>
+                    <strong>Short:</strong>
+                    <a href="${item.short_url}"
+                       target="_blank">
+                        ${item.short_code}
+                    </a>
+                </p>
+
+                <p class="click-count">
+                    Clicks: ${item.clicks}
+                </p>
+
+            `;
+
+
+            historyList.appendChild(div);
+
+        });
+
+    }
+
+
+    catch (error) {
+
+        historyList.innerHTML =
+            "<p>Unable to load history.</p>";
+    }
+}
+
+
+// Load history when page opens
+
+loadHistory();
+
+</script>
+
+
+</body>
+
+</html>
