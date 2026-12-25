@@ -1,4 +1,6 @@
 # 🔗 URL Shortener
+<img width="803" height="491" alt="Screenshot 2026-12-25 135659" src="https://github.com/user-attachments/assets/bd69fc94-be06-4bd1-8a36-08169a0c3945" />
+
 
 A simple full-stack URL Shortener that converts long URLs into short, shareable links.
 
