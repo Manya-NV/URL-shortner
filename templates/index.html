@@ -1,730 +1,977 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>URL Shortener</title>
 
-
     <style>
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-
         body {
-
             min-height: 100vh;
-
             padding: 30px 20px;
-
             font-family: Arial, sans-serif;
-
-            background: linear-gradient(
-                135deg,
-                #667eea,
-                #764ba2
-            );
+            background: linear-gradient(135deg, #667eea, #764ba2);
         }
-
 
         .container {
-
             width: 100%;
-
             max-width: 650px;
-
             margin: auto;
-
             padding: 40px;
-
             background: white;
-
             border-radius: 18px;
-
-            box-shadow:
-                0 15px 40px rgba(0,0,0,0.2);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
         }
 
-
         h1 {
-
             text-align: center;
-
             font-size: 32px;
-
             margin-bottom: 10px;
         }
 
-
         .description {
-
             text-align: center;
-
             color: #666;
-
             margin-bottom: 30px;
         }
 
-
-        /* Input */
-
-        .url-input {
-
-            width: 100%;
-
-            padding: 15px;
-
-            border: 2px solid #ddd;
-
-            border-radius: 8px;
-
-            font-size: 16px;
-
-            outline: none;
-
-            margin-bottom: 15px;
+        .auth-box {
+            max-width: 420px;
+            margin: auto;
         }
 
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
 
-        .url-input:focus {
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 12px;
+        }
 
+        input:focus, select:focus {
             border-color: #667eea;
         }
 
-
-        /* Options */
-
-        .options {
-
-            display: flex;
-
-            gap: 10px;
-
-            margin-bottom: 15px;
-        }
-
-
-        .options input {
-
-            width: 50%;
-
-            padding: 12px;
-
-            border: 2px solid #ddd;
-
-            border-radius: 8px;
-
-            outline: none;
-        }
-
-
-        .options select {
-
-            width: 50%;
-
-            padding: 12px;
-
-            border: 2px solid #ddd;
-
-            border-radius: 8px;
-
-            background: white;
-        }
-
-
-        /* Button */
-
-        .shorten-btn {
-
-            width: 100%;
-
-            padding: 15px;
-
-            border: none;
-
-            border-radius: 8px;
-
-            background: #667eea;
-
-            color: white;
-
-            font-size: 16px;
-
-            font-weight: bold;
-
+        button {
             cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 18px;
+            font-size: 15px;
         }
 
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
 
-        .shorten-btn:hover {
+        .primary-btn {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
 
+        .primary-btn:hover {
             background: #5568d9;
         }
 
-
-        /* Error */
-
-        .error {
-
-            display: none;
-
-            color: #e74c3c;
-
-            margin-top: 12px;
-
+        .switch-text {
             text-align: center;
-        }
-
-
-        /* Result */
-
-        .result-box {
-
-            display: none;
-
-            margin-top: 25px;
-
-            padding: 20px;
-
-            background: #f4f6ff;
-
-            border-radius: 10px;
-
-            text-align: center;
-        }
-
-
-        .result-title {
-
-            font-weight: bold;
-
-            margin-bottom: 10px;
-        }
-
-
-        #shortUrl {
-
-            word-break: break-all;
-
-            margin-bottom: 15px;
-        }
-
-
-        #shortUrl a {
-
-            color: #667eea;
-
-            font-weight: bold;
-
-            text-decoration: none;
-        }
-
-
-        .copy-btn {
-
-            padding: 10px 20px;
-
-            border: none;
-
-            border-radius: 7px;
-
-            background: #333;
-
-            color: white;
-
-            cursor: pointer;
-        }
-
-
-        .success {
-
-            margin-top: 10px;
-
-            color: #27ae60;
-        }
-
-
-        /* History */
-
-        .history {
-
-            margin-top: 35px;
-        }
-
-
-        .history h2 {
-
-            margin-bottom: 15px;
-        }
-
-
-        .history-item {
-
-            padding: 15px;
-
-            margin-bottom: 10px;
-
-            background: #f7f7f7;
-
-            border-radius: 8px;
-
-            word-break: break-all;
-        }
-
-
-        .history-item p {
-
-            margin-bottom: 7px;
-
+            margin-top: 16px;
+            color: #666;
             font-size: 14px;
         }
 
-
-        .click-count {
-
+        .switch-text button {
+            background: none;
+            color: #667eea;
+            padding: 0;
             font-weight: bold;
+        }
 
+        .forgot-password {
+            display: block;
+            margin: 14px auto 0;
+            padding: 5px;
+            background: none;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #e74c3c;
+        }
+
+        .success {
+            color: #27ae60;
+        }
+
+        #appSection {
+            display: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        #userEmail {
+            color: #555;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-btn {
+            background: #333;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .url-input {
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .options input,
+        .options select {
+            width: 50%;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f4f6ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #shortUrl {
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        #shortUrl a {
+            color: #667eea;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .copy-btn {
+            background: #333;
+            color: white;
+        }
+
+        .history {
+            margin-top: 35px;
+        }
+
+        .history h2 {
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .history-item p {
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .history-item a {
             color: #667eea;
         }
 
+        .click-count {
+            font-weight: bold;
+            color: #667eea;
+        }
 
-        /* Responsive */
+        .delete-btn {
+            margin-top: 7px;
+            background: #e74c3c;
+            color: white;
+            padding: 8px 13px;
+            font-size: 13px;
+        }
 
         @media (max-width: 600px) {
-
             .container {
-
                 padding: 25px 20px;
             }
 
-
             h1 {
-
                 font-size: 26px;
             }
 
-
             .options {
-
                 flex-direction: column;
             }
 
-
             .options input,
             .options select {
-
                 width: 100%;
             }
         }
-
     </style>
-
 </head>
-
 
 <body>
 
-
 <div class="container">
 
-
     <h1>URL Shortener</h1>
-
 
     <p class="description">
         Convert long URLs into short and shareable links
     </p>
 
+    <!-- Authentication -->
 
-    <!-- Long URL -->
+    <div id="authSection" class="auth-box">
 
-    <input
-        type="text"
-        id="url"
-        class="url-input"
-        placeholder="Enter your long URL"
-    >
+        <!-- Login -->
 
+        <div id="loginForm">
 
-    <!-- Custom code + expiration -->
+            <h2>Login</h2>
 
-    <div class="options">
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email address"
+                autocomplete="email"
+            >
 
-        <input
-            type="text"
-            id="customCode"
-            placeholder="Custom code (optional)"
-        >
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+                autocomplete="current-password"
+            >
 
+            <button
+                type="button"
+                class="primary-btn"
+                id="loginButton"
+                onclick="login()"
+            >
+                Login
+            </button>
 
-        <select id="expiration">
+            <button
+                type="button"
+                class="forgot-password"
+                onclick="forgotPassword()"
+            >
+                Forgot Password?
+            </button>
 
-            <option value="">
-                No expiration
-            </option>
+            <p class="switch-text">
+                Don't have an account?
+                <button type="button" onclick="showRegister()">
+                    Register
+                </button>
+            </p>
 
-            <option value="1">
-                Expires in 1 day
-            </option>
+            <p id="loginMessage" class="message"></p>
 
-            <option value="7">
-                Expires in 7 days
-            </option>
+        </div>
 
-            <option value="30">
-                Expires in 30 days
-            </option>
+        <!-- Registration -->
 
-        </select>
+        <div id="registerForm" style="display:none;">
 
-    </div>
+            <h2>Create Account</h2>
 
+            <input
+                type="email"
+                id="registerEmail"
+                placeholder="Email address"
+                autocomplete="email"
+            >
 
-    <!-- Shorten -->
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Password (minimum 8 characters)"
+                autocomplete="new-password"
+            >
 
-    <button
-        class="shorten-btn"
-        onclick="shortenURL()"
-    >
-        Shorten URL
-    </button>
+            <button
+                type="button"
+                class="primary-btn"
+                id="registerButton"
+                onclick="register()"
+            >
+                Register
+            </button>
 
+            <p class="switch-text">
+                Already have an account?
+                <button type="button" onclick="showLogin()">
+                    Login
+                </button>
+            </p>
 
-    <!-- Error -->
-
-    <p
-        id="error"
-        class="error"
-    ></p>
-
-
-    <!-- Result -->
-
-    <div
-        id="resultBox"
-        class="result-box"
-    >
-
-        <p class="result-title">
-            Your shortened URL
-        </p>
-
-
-        <p id="shortUrl"></p>
-
-
-        <button
-            class="copy-btn"
-            onclick="copyURL()"
-        >
-            Copy URL
-        </button>
-
-
-        <p
-            id="success"
-            class="success"
-        ></p>
-
-    </div>
-
-
-    <!-- History -->
-
-    <div class="history">
-
-        <h2>URL History</h2>
-
-        <div id="historyList">
-
-            Loading history...
+            <p id="registerMessage" class="message"></p>
 
         </div>
 
     </div>
 
+    <!-- Main Application -->
+
+    <div id="appSection">
+
+        <div class="top-bar">
+
+            <span id="userEmail"></span>
+
+            <button
+                type="button"
+                class="logout-btn"
+                onclick="logout()"
+            >
+                Logout
+            </button>
+
+        </div>
+
+        <input
+            type="text"
+            id="url"
+            class="url-input"
+            placeholder="Enter your long URL"
+        >
+
+        <div class="options">
+
+            <input
+                type="text"
+                id="customCode"
+                placeholder="Custom code (optional)"
+            >
+
+            <select id="expiration">
+                <option value="">No expiration</option>
+                <option value="1">Expires in 1 day</option>
+                <option value="7">Expires in 7 days</option>
+                <option value="30">Expires in 30 days</option>
+            </select>
+
+        </div>
+
+        <button
+            type="button"
+            class="primary-btn"
+            id="shortenButton"
+            onclick="shortenURL()"
+        >
+            Shorten URL
+        </button>
+
+        <p id="error" class="message error"></p>
+
+        <div id="resultBox" class="result-box">
+
+            <p class="result-title">Your shortened URL</p>
+
+            <p id="shortUrl"></p>
+
+            <button
+                type="button"
+                class="copy-btn"
+                onclick="copyURL()"
+            >
+                Copy URL
+            </button>
+
+            <p id="copyMessage" class="message success"></p>
+
+        </div>
+
+        <div class="history">
+
+            <h2>URL History</h2>
+
+            <div id="historyList">
+                Loading history...
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
-
 <script>
 
+    const API_TOKEN_KEY = "access_token";
 
-// --------------------------------
-// Shorten URL
-// --------------------------------
+    // Token management
 
-async function shortenURL() {
-
-
-    const url =
-        document.getElementById("url")
-        .value
-        .trim();
-
-
-    const customCode =
-        document.getElementById("customCode")
-        .value
-        .trim();
-
-
-    const expiration =
-        document.getElementById("expiration")
-        .value;
-
-
-    const error =
-        document.getElementById("error");
-
-
-    const resultBox =
-        document.getElementById("resultBox");
-
-
-    error.style.display = "none";
-
-    resultBox.style.display = "none";
-
-
-    // Empty URL
-
-    if (url === "") {
-
-        error.innerText =
-            "Please enter a URL.";
-
-        error.style.display = "block";
-
-        return;
+    function getToken() {
+        return localStorage.getItem(API_TOKEN_KEY);
     }
 
+    function clearToken() {
+        localStorage.removeItem(API_TOKEN_KEY);
+    }
 
-    // Create request
+    // Message handling
 
-    const requestData = {
+    function showMessage(id, message, type = "error") {
 
-        url: url,
+        const element = document.getElementById(id);
 
-        custom_code:
-            customCode || null,
+        element.innerText = message;
+        element.className = "message " + type;
+        element.style.display = "block";
+    }
 
-        expires_in_days:
-            expiration
-            ? Number(expiration)
-            : null
-    };
+    function hideMessage(id) {
 
+        document.getElementById(id).style.display = "none";
+    }
 
-    try {
+    // Form navigation
 
-        const response =
-            await fetch(
-                "/shorten",
-                {
+    function showLogin() {
 
-                    method: "POST",
+        document.getElementById("loginForm").style.display = "block";
+        document.getElementById("registerForm").style.display = "none";
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
+        hideMessage("loginMessage");
+        hideMessage("registerMessage");
+    }
 
-                    body:
-                        JSON.stringify(
-                            requestData
-                        )
-                }
-            );
+    function showRegister() {
 
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("registerForm").style.display = "block";
 
-        const data =
-            await response.json();
+        hideMessage("loginMessage");
+        hideMessage("registerMessage");
+    }
 
+    function showAuth() {
+
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("appSection").style.display = "none";
+    }
+
+    // API helper
+
+    async function apiRequest(url, options = {}) {
+
+        const response = await fetch(url, options);
+
+        const text = await response.text();
+
+        let data = {};
+
+        if (text) {
+            try {
+                data = JSON.parse(text);
+            } catch {
+                throw new Error(
+                    `Unexpected server response (HTTP ${response.status}).`
+                );
+            }
+        }
 
         if (!response.ok) {
 
-            error.innerText =
-                data.detail ||
-                "Something went wrong.";
+            let detail = data.detail;
 
-            error.style.display =
-                "block";
+            if (Array.isArray(detail)) {
+                detail = detail.map(item => item.msg).join(", ");
+            }
 
-            return;
+            throw new Error(
+                detail || `Request failed with status ${response.status}.`
+            );
         }
 
-
-        // Show short URL
-
-        document.getElementById(
-            "shortUrl"
-        ).innerHTML =
-
-            `<a href="${data.short_url}"
-                target="_blank">
-                ${data.short_url}
-            </a>`;
-
-
-        resultBox.style.display =
-            "block";
-
-
-        // Refresh history
-
-        loadHistory();
-
+        return data;
     }
 
+    // Registration
 
-    catch (err) {
+    async function register() {
 
-        error.innerText =
-            "Unable to connect to server.";
+        const email = document.getElementById("registerEmail").value.trim();
+        const password = document.getElementById("registerPassword").value;
 
-        error.style.display =
-            "block";
-    }
-}
+        hideMessage("registerMessage");
 
+        if (!email || !password) {
 
-// --------------------------------
-// Copy URL
-// --------------------------------
-
-async function copyURL() {
-
-
-    const shortUrl =
-        document.getElementById(
-            "shortUrl"
-        ).innerText;
-
-
-    await navigator.clipboard
-        .writeText(shortUrl);
-
-
-    document.getElementById(
-        "success"
-    ).innerText =
-        "URL copied successfully!";
-
-
-    setTimeout(() => {
-
-        document.getElementById(
-            "success"
-        ).innerText = "";
-
-    }, 2000);
-}
-
-
-// --------------------------------
-// Load history
-// --------------------------------
-
-async function loadHistory() {
-
-
-    const historyList =
-        document.getElementById(
-            "historyList"
-        );
-
-
-    try {
-
-        const response =
-            await fetch(
-                "/api/history"
+            showMessage(
+                "registerMessage",
+                "Please enter email and password."
             );
 
+            return;
+        }
 
-        const history =
-            await response.json();
+        if (password.length < 8) {
 
-
-        if (history.length === 0) {
-
-            historyList.innerHTML =
-                "<p>No URLs created yet.</p>";
+            showMessage(
+                "registerMessage",
+                "Password must contain at least 8 characters."
+            );
 
             return;
         }
 
+        const button = document.getElementById("registerButton");
 
-        historyList.innerHTML = "";
+        button.disabled = true;
+        button.innerText = "Registering...";
 
+        try {
 
-        history.forEach(item => {
+            await apiRequest("/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
 
+            showLogin();
 
-            const div =
-                document.createElement(
-                    "div"
-                );
+            document.getElementById("loginEmail").value = email;
+            document.getElementById("loginPassword").value = "";
 
+            showMessage(
+                "loginMessage",
+                "Registration successful. Please log in.",
+                "success"
+            );
 
-            div.className =
-                "history-item";
+        } catch (error) {
 
+            showMessage(
+                "registerMessage",
+                error.message
+            );
 
-            div.innerHTML = `
+        } finally {
 
-                <p>
-                    <strong>Original:</strong>
-                    ${item.original_url}
-                </p>
-
-                <p>
-                    <strong>Short:</strong>
-                    <a href="${item.short_url}"
-                       target="_blank">
-                        ${item.short_code}
-                    </a>
-                </p>
-
-                <p class="click-count">
-                    Clicks: ${item.clicks}
-                </p>
-
-            `;
-
-
-            historyList.appendChild(div);
-
-        });
-
+            button.disabled = false;
+            button.innerText = "Register";
+        }
     }
 
+    // Login
 
-    catch (error) {
+    async function login() {
 
-        historyList.innerHTML =
-            "<p>Unable to load history.</p>";
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        hideMessage("loginMessage");
+
+        if (!email || !password) {
+
+            showMessage(
+                "loginMessage",
+                "Please enter email and password."
+            );
+
+            return;
+        }
+
+        const button = document.getElementById("loginButton");
+
+        button.disabled = true;
+        button.innerText = "Logging in...";
+
+        try {
+
+            const data = await apiRequest("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+
+            if (!data.access_token) {
+                throw new Error("Server did not return an access token.");
+            }
+
+            localStorage.setItem(
+                API_TOKEN_KEY,
+                data.access_token
+            );
+
+            const profile = await apiRequest("/me", {
+                headers: {
+                    "Authorization": `Bearer ${data.access_token}`
+                }
+            });
+
+            document.getElementById("authSection").style.display = "none";
+            document.getElementById("appSection").style.display = "block";
+            document.getElementById("userEmail").innerText = profile.email;
+
+            await loadHistory();
+
+        } catch (error) {
+
+            clearToken();
+            showAuth();
+
+            showMessage(
+                "loginMessage",
+                error.message
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.innerText = "Login";
+        }
+    }
+
+    // Forgot password
+
+    async function forgotPassword() {
+    const email = prompt("Enter your registered email:");
+    if (!email) return;
+
+    try {
+        const data = await apiRequest("/forgot-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email.trim() })
+        });
+
+        const message = document.getElementById("authMessage");
+        if (!message) {
+            if (data.reset_link) window.location.href = data.reset_link;
+            else alert(data.message);
+            return;
+        }
+
+        message.textContent = data.message + " ";
+        if (data.reset_link) {
+            const link = document.createElement("a");
+            link.href = data.reset_link;
+            link.textContent = "Reset password";
+            message.appendChild(link);
+        }
+    } catch (error) {
+        alert(error.message);
     }
 }
 
+    // Open existing session
 
-// Load history when page opens
+    async function openApplication() {
 
-loadHistory();
+        const token = getToken();
+
+        if (!token) {
+            showAuth();
+            return;
+        }
+
+        try {
+
+            const profile = await apiRequest("/me", {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            document.getElementById("authSection").style.display = "none";
+            document.getElementById("appSection").style.display = "block";
+            document.getElementById("userEmail").innerText = profile.email;
+
+            await loadHistory();
+
+        } catch (error) {
+
+            clearToken();
+            showAuth();
+            showLogin();
+
+            showMessage(
+                "loginMessage",
+                "Your session has expired. Please log in again."
+            );
+        }
+    }
+
+    // Logout
+
+    function logout() {
+
+        clearToken();
+
+        document.getElementById("url").value = "";
+        document.getElementById("customCode").value = "";
+        document.getElementById("resultBox").style.display = "none";
+
+        showAuth();
+        showLogin();
+    }
+
+    // Shorten URL
+
+    async function shortenURL() {
+
+        const url = document.getElementById("url").value.trim();
+        const customCode = document.getElementById("customCode").value.trim();
+        const expiration = document.getElementById("expiration").value;
+
+        hideMessage("error");
+
+        document.getElementById("resultBox").style.display = "none";
+
+        if (!url) {
+
+            showMessage("error", "Please enter a URL.");
+            return;
+        }
+
+        const button = document.getElementById("shortenButton");
+
+        button.disabled = true;
+        button.innerText = "Shortening...";
+
+        try {
+
+            const data = await apiRequest("/shorten", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${getToken()}`
+                },
+                body: JSON.stringify({
+                    url: url,
+                    custom_code: customCode || null,
+                    expires_in_days: expiration ? Number(expiration) : null
+                })
+            });
+
+            const link = document.createElement("a");
+
+            link.href = data.short_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = data.short_url;
+
+            document.getElementById("shortUrl").replaceChildren(link);
+
+            document.getElementById("resultBox").style.display = "block";
+
+            await loadHistory();
+
+        } catch (error) {
+
+            showMessage("error", error.message);
+
+        } finally {
+
+            button.disabled = false;
+            button.innerText = "Shorten URL";
+        }
+    }
+
+    // Copy URL
+
+    async function copyURL() {
+
+        const link = document.querySelector("#shortUrl a");
+
+        if (!link) return;
+
+        try {
+
+            await navigator.clipboard.writeText(link.href);
+
+            showMessage(
+                "copyMessage",
+                "URL copied successfully!",
+                "success"
+            );
+
+        } catch (error) {
+
+            showMessage(
+                "copyMessage",
+                "Unable to copy URL."
+            );
+        }
+    }
+
+    // Load URL history
+
+    async function loadHistory() {
+
+        const historyList = document.getElementById("historyList");
+
+        historyList.innerText = "Loading history...";
+
+        try {
+
+            const history = await apiRequest("/api/history", {
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
+            });
+
+            historyList.replaceChildren();
+
+            if (!Array.isArray(history) || history.length === 0) {
+
+                historyList.innerText = "No URLs created yet.";
+                return;
+            }
+
+            history.forEach(item => {
+
+                const div = document.createElement("div");
+                div.className = "history-item";
+
+                const original = document.createElement("p");
+                original.textContent = "Original: " + item.original_url;
+
+                const short = document.createElement("p");
+                short.append("Short: ");
+
+                const link = document.createElement("a");
+
+                link.href = item.short_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = item.short_code;
+
+                short.appendChild(link);
+
+                const clicks = document.createElement("p");
+
+                clicks.className = "click-count";
+                clicks.textContent = "Clicks: " + item.clicks;
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.className = "delete-btn";
+                deleteButton.textContent = "Delete";
+                deleteButton.onclick = () => deleteURL(item.id);
+
+                div.append(
+                    original,
+                    short,
+                    clicks,
+                    deleteButton
+                );
+
+                historyList.appendChild(div);
+            });
+
+        } catch (error) {
+
+            historyList.innerText = "Unable to load history: " + error.message;
+        }
+    }
+
+    // Delete URL
+
+    async function deleteURL(urlId) {
+
+        if (!confirm("Are you sure you want to delete this URL?")) {
+            return;
+        }
+
+        try {
+
+            await apiRequest(`/api/urls/${urlId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
+            });
+
+            await loadHistory();
+
+        } catch (error) {
+
+            alert(error.message);
+        }
+    }
+
+    // Initialize application
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        if (getToken()) {
+            openApplication();
+        } else {
+            showAuth();
+        }
+
+    });
 
 </script>
 
-
 </body>
-
 </html>
