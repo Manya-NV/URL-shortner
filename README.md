@@ -1,80 +1,132 @@
-# 🔗 URL Shortener
+# URL Shortener
 
-A simple full-stack URL Shortener that converts long URLs into short, shareable links.
+A web-based URL Shortener built using Python and FastAPI. The application allows registered users to create short URLs, manage their URL history, track clicks, and control link expiration.
 
-I built this project to get hands-on experience with connecting a frontend to a backend API, working with a database, and understanding how a complete web application works.
+## Features
 
-## ✨ Features
+- User registration and login
+- Password hashing for secure credential storage
+- JWT-based authentication
+- Forgot Password with time-limited reset tokens
+- Generate random short URLs
+- Create custom short URLs
+- Set URL expiration (1, 7, or 30 days)
+- Track URL clicks
+- View user-specific URL history
+- Delete URLs with ownership validation
+- Redirect short URLs to original destinations
 
-- Shorten long URLs into short links
-- Generate random 6-character short codes
-- Create custom short codes
-- Check whether a custom code is already in use
-- Validate URLs
-- Redirect short URLs to the original URL
-- Track the number of clicks
-- View URL history
-- Set an expiration time for links
-- Copy shortened URLs with one click
-- Error messages for invalid or empty input
-- Responsive design for different screen sizes
+## Technology Stack
 
-## 🛠️ Technologies Used
+- **Backend:** Python, FastAPI
+- **Database:** SQLite
+- **ORM:** SQLAlchemy
+- **Authentication:** JWT
+- **Password Security:** Argon2 password hashing
+- **Frontend:** HTML, CSS, JavaScript
+- **Templating:** Jinja2
 
-### Backend
-- Python
-- FastAPI
-- Uvicorn
-- Pydantic
-
-### Database
-- SQLite
-- SQLAlchemy
-
-### Frontend
-- HTML
-- CSS
-- JavaScript
-
-### Template Engine
-- Jinja2
-
-## 🔄 How It Works
-
-1. The user enters a long URL.
-2. JavaScript sends the URL to the FastAPI backend.
-3. FastAPI validates the URL and generates a short code.
-4. The URL and short code are stored in SQLite using SQLAlchemy.
-5. The backend sends the shortened URL back to the frontend.
-6. When the short URL is opened, FastAPI finds the original URL in the database.
-7. The click count is updated and the user is redirected to the original URL.
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
-URL-shortner/
+URL-shortener/
 │
 ├── main.py
+├── auth.py
+├── security.py
 ├── database.py
 ├── models.py
-├── requirements.txt
-├── .gitignore
+├── schemas.py
+├── urls.db
 │
-└── templates/
-    └── index.html
+├── templates/
+│   ├── index.html
+│   └── reset_password.html
+│
+├── .env
+├── .gitignore
+└── requirements.txt
+```
 
-    ## 🌐 Live Demo
+## Installation and Setup
 
-The project is deployed and available online:
+1. Clone the repository:
 
-https://url-shortner-cnak.onrender.com
+```bash
+git clone https://github.com/Manya-NV/URL-shortner.git
+```
 
-## 📚 What I Learned
+2. Navigate to the project directory:
 
-This project helped me understand how different parts of a web application work together.
+```bash
+cd URL-shortner
+```
 
-I learned how to build APIs using FastAPI, work with SQLite and SQLAlchemy, connect JavaScript with a backend API, validate user input, handle errors, and debug issues during development.
+3. Install dependencies:
 
-I also learned how to deploy a Python web application and understand the difference between running an application locally and running it on a public server.
+```bash
+pip install -r requirements.txt
+```
 
-Most importantly, I got a better understanding of how the frontend, backend, API, and database communicate with each other.
+4. Create a `.env` file in the project root:
+
+```env
+PASSWORD_RESET_SECRET=your_secure_random_secret
+```
+
+5. Start the application:
+
+```bash
+uvicorn main:app --reload
+```
+
+6. Open the application:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a user |
+| POST | `/login` | Authenticate a user |
+| GET | `/me` | Get logged-in user details |
+| POST | `/forgot-password` | Generate password reset link |
+| GET | `/reset-password` | Display password reset page |
+| POST | `/reset-password` | Update password |
+| POST | `/shorten` | Create a short URL |
+| GET | `/api/history` | Retrieve user's URL history |
+| DELETE | `/api/urls/{url_id}` | Delete an owned URL |
+| GET | `/{short_code}` | Redirect to original URL |
+
+## Authentication and Security
+
+- Passwords are stored as hashes rather than plain text.
+- JWT tokens are used to authenticate protected API requests.
+- Users can access and delete only their own URLs.
+- Password reset tokens expire after 30 minutes.
+- Previously used password reset tokens become invalid after a successful password change.
+
+## Database
+
+SQLite is used to store user accounts and shortened URL records. SQLAlchemy handles database operations and relationships.
+
+## Future Improvements
+
+- Email-based password recovery
+- Deployment to a cloud hosting platform
+- Additional URL analytics
+
+## Author
+
+**Manya N V**
+
+GitHub: https://github.com/Manya-NV
